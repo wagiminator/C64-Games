@@ -30,7 +30,7 @@ python3 tools/package.py
 cd src/loader
 64tass -q -C -a --cbm-prg -o ../../build/tapeboot.prg tapeboot.asm
 cd ../..
-python3 tools/mktap.py build/tapeboot.prg build/swarm_ip.prg swarm build/swarm.tap
+python3 tools/mktap.py build/tapeboot.prg build/swarm_stream.prg swarm build/swarm.tap
 
 cp build/swarm.d64 build/swarm.crt build/swarm.bin build/swarm.tap build/release/
 cp build/swarm_single.prg build/release/swarm.prg
