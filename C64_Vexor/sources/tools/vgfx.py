@@ -1,5 +1,5 @@
 # VEXOR - graphics generator (charset, terrain, sprites, bosses, trader)
-import math, random
+import math, random, os, json
 from gfx import FONT, screencode, glyph_bytes, Spr, big_slices, mc_char_bytes
 
 CH_QUAD = 64
@@ -552,9 +552,32 @@ def make_trader():
     c.set(18, 39, 3)
     return big_slices(c, 3, 2)
 
+ART = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'art', 'sprites.json')
+
+def load_art():
+    # sprites redrawn from Higgsfield images (tools/art), converted to C64 multicolour
+    if not os.path.exists(ART): return None
+    A = json.load(open(ART))
+    def spr(rows):
+        s = Spr(len(rows[0]), len(rows))
+        s.p = [[int(c) for c in r] for r in rows]
+        return s
+    return {k: (spr(v) if k.startswith(('boss', 'trader')) else [spr(f) for f in v]) for k, v in A.items()}
+
+def apply_art(A, S, bosses, alts):
+    for k, frames in A.items():
+        if k.startswith(('boss', 'trader')): continue
+        assert len(frames) == len(S[k]), k
+        S[k] = frames
+    for i in range(len(bosses)):
+        if 'boss%d' % (i + 1) in A: bosses[i] = A['boss%d' % (i + 1)]
+        if 'bossalt%d' % (i + 1) in A: alts[i] = A['bossalt%d' % (i + 1)]
+
 def build_sprites():
     S = make_sprites()
     bosses, alts = make_bosses()
+    A = load_art()
+    if A: apply_art(A, S, bosses, alts)
     order = [(k, S[k]) for k in ['ship', 'shot', 'shot2', 'laser', 'ball', 'missile', 'side', 'ebullet',
                                  'flyer', 'swoop', 'turret', 'rock', 'diver', 'sider', 'mine', 'riser', 'pod',
                                  'bubble', 'capsule', 'explode']]
@@ -563,7 +586,7 @@ def build_sprites():
     for i, b in enumerate(alts):
         sl = big_slices(b, 3, 3)
         order.append(('bossalt%d' % (i + 1), [sl[3], sl[4], sl[5]]))
-    order.append(('trader', make_trader()))
+    order.append(('trader', big_slices(A['trader'], 3, 2) if A and 'trader' in A else make_trader()))
     data = bytearray(); syms = {}; ptr = 0x40
     for name, frames in order:
         syms[name] = ptr
