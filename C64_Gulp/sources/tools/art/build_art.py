@@ -67,20 +67,53 @@ ORANGE, LGREEN, PURPLE, SALMON, LGREY, CYAN, RED, GREEN, GREY, STEEL, PINK, LBLU
     (0xE0, 0xA0, 0xC0), (0x7C, 0x70, 0xDA))
 A = {}
 
+# Size ladder: the game lets the player of size p eat fish of tier t <= p + 1 (fish.asm,
+# ktier - 1 <= psize). To make this obvious, every fish and player size gets a target
+# area (number of pixels) that grows in steps of about 1.35:
+#   tier 1 < player 0 < tier 2 < player 1 < tier 3 < player 2
+LADDER = dict(T1=28, P0=44, T2=62, P1=86, T3=115, P2=150)
+def area(p): return sum(1 for r in p for v in r if v)
+def fit(name, rgb, target, cover=0.42):
+    # try every height, keep the conversion whose area is closest to the target
+    best = None
+    for h in range(4, 20):
+        box = (0, 10 - h // 2, 12, h)
+        f = conv(name, rgb, box, cover=cover)
+        d = abs(area(f) - target)
+        if best is None or d < best[0]: best = (d, f)
+    return best[1]
+
 # player: 3 sizes x (swim, tail beat, mouth open)
 P = []
-for size, box in enumerate([(1, 5, 11, 9), (0, 4, 12, 11), (0, 2, 12, 15)]):
-    p = conv('player', ORANGE, box)
+for size in range(3):
+    p = fit('player', ORANGE, LADDER['P%d' % size])
     P += [p, flap(p), mouth(p, [1, 2, 3][size])]
 A['player'] = P
 
-# edible species, zone by zone: (swim, tail beat)
-FISH = [('minnow', LGREEN, (0, 7, 10, 7)), ('stripy', PURPLE, (0, 5, 11, 10)), ('puffer', SALMON, (0, 5, 12, 12)),
-        ('sardine', LGREY, (0, 7, 11, 7)), ('angel', CYAN, (0, 3, 12, 15)), ('snapper', RED, (0, 4, 12, 11)),
-        ('glowfish', GREEN, (0, 7, 11, 7)), ('hatchet', LGREY, (0, 6, 11, 9)), ('viper', PURPLE, (0, 7, 12, 8))]
-for name, rgb, box in FISH:
-    f = conv(name, rgb, box, cover=0.34 if name in ('hatchet', 'viper') else 0.42)
+# edible species, zone by zone (tier 1, 2, 3): (swim, tail beat)
+FISH = [('minnow', LGREEN), ('stripy', PURPLE), ('puffer', SALMON),
+        ('sardine', LGREY), ('angel', CYAN), ('snapper', RED),
+        ('glowfish', GREEN), ('hatchet', LGREY), ('viper', PURPLE)]
+for i, (name, rgb) in enumerate(FISH):
+    f = fit(name, rgb, LADDER['T%d' % (i % 3 + 1)], cover=0.34 if name in ('hatchet', 'viper') else 0.42)
     A[name] = [f, flap(f, 0.25)]
+
+# collision boxes in sprite pixels (x 0-23, y 0-20, end exclusive), symmetric to the
+# middle since the sprites are mirrored. The tables in fish.asm hold one box per tier for
+# all three zones, so the boxes of the three species are averaged.
+def pbox(f):
+    x0, y0, x1, y1 = bbox(f)
+    half = max(12 - x0 * 2, (x1 + 1) * 2 - 12)
+    return half, y0, y1 + 1
+def avg(boxes): return [round(sum(b[i] for b in boxes) / len(boxes)) for i in range(3)]
+BOX = {}
+for t in range(3):
+    h, y0, y1 = avg([pbox(A[FISH[z * 3 + t][0]][0]) for z in range(3)])
+    BOX['eat T%d' % (t + 1)] = (12 - h + 1, 12 + h - 1, y0, y1)
+    BOX['die T%d' % (t + 1)] = (12 - h + 3, 12 + h - 3, y0 + 1, y1 - 1)
+for size in range(3):
+    h, y0, y1 = pbox(A['player'][size * 3])
+    BOX['player %d' % size] = (12 - h + 2, 12 + h - 2, y0 + 1, y1 - 1)
 
 # predators: 24 x 21 (two sprites)
 for name, rgb, box in [('barracuda', GREY, (0, 6, 24, 9)), ('shark', STEEL, (0, 3, 24, 15)), ('gulper', GREY, (0, 3, 24, 15))]:
@@ -110,3 +143,6 @@ preview([(f, c) for k, c in (('barracuda', 12), ('shark', 11), ('gulper', 12)) f
 preview([(f, c) for k, c in (('grouper', 5), ('octopus', 10), ('angler', 14)) for f in A[k]],
         os.path.join(OUT, 'art_bosses.png'), cols=6, scale=3)
 print('ok', {k: len(v) for k, v in A.items()})
+print('areas', {k: area(A[k][0]) for k in A if k in dict(FISH) or k == 'player'},
+      [area(A['player'][i * 3]) for i in range(3)])
+print('boxes (x0, x1, y0, y1) for fish.asm and player.asm:', BOX)

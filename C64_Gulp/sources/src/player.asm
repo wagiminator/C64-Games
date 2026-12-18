@@ -8,10 +8,10 @@ maxv_l  .byte $80,$40,$10
 maxv_h  .byte $02,$02,$02
 nmaxv_l .byte $80,$c0,$f0
 nmaxv_h .byte $fd,$fd,$fd
-pbox_x0 .byte 8,6,2
-pbox_x1 .byte 20,22,23
-pbox_y0 .byte 8,7,5
-pbox_y1 .byte 13,15,16
+pbox_x0 .byte 8,4,2
+pbox_x1 .byte 16,20,22
+pbox_y0 .byte 7,5,3
+pbox_y1 .byte 14,16,18
 
 player_reset
         lda #160
