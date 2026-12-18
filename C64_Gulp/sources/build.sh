@@ -30,7 +30,7 @@ python3 tools/package.py
 cd src/loader
 64tass -q -C -a --cbm-prg -o ../../build/tapeboot.prg tapeboot.asm
 cd ../..
-python3 tools/mktap.py build/tapeboot.prg build/gulp_ip.prg gulp build/gulp.tap
+python3 tools/mktap.py build/tapeboot.prg build/gulp_stream.prg gulp build/gulp.tap
 
 cp build/gulp.d64 build/gulp.crt build/gulp.bin build/gulp.tap build/release/
 cp build/gulp_single.prg build/release/gulp.prg
