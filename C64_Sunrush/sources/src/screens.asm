@@ -384,7 +384,7 @@ t_title .byte 9,7
         .byte 21,1
         .null "PRESS FIRE TO START"
         .byte 23,4
-        .null "CODE, GRAPHICS & SOUND: CLAUDE 2026"
+        .null "WAGIMINATOR.GITHUB.IO"
         .byte $ff
 t_instr .byte 11,7
         .null "JOYSTICK PORT 2: FIRE = ACCELERATE"

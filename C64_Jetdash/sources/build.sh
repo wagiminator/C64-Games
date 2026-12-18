@@ -30,7 +30,7 @@ python3 tools/package.py
 cd src/loader
 64tass -q -C -a --cbm-prg -o ../../build/tapeboot.prg tapeboot.asm
 cd ../..
-python3 tools/mktap.py build/tapeboot.prg build/jetdash_ip.prg jetdash build/jetdash.tap
+python3 tools/mktap.py build/tapeboot.prg build/jetdash_stream.prg jetdash build/jetdash.tap
 
 cp build/jetdash.d64 build/jetdash.crt build/jetdash.bin build/jetdash.tap build/release/
 cp build/jetdash_single.prg build/release/jetdash.prg
