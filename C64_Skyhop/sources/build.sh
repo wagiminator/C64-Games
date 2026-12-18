@@ -30,7 +30,7 @@ python3 tools/package.py
 cd src/loader
 64tass -q -C -a --cbm-prg -o ../../build/tapeboot.prg tapeboot.asm
 cd ../..
-python3 tools/mktap.py build/tapeboot.prg build/skyhop_ip.prg skyhop build/skyhop.tap
+python3 tools/mktap.py build/tapeboot.prg build/skyhop_stream.prg skyhop build/skyhop.tap
 
 cp build/skyhop.d64 build/skyhop.crt build/skyhop.bin build/skyhop.tap build/release/
 cp build/skyhop_single.prg build/release/skyhop.prg

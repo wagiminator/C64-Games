@@ -29,11 +29,25 @@ assert la + len(blob) - 2 < 0xd000
 
 # ---- disk: tiny boot file + data file read by the fastloader
 LD = os.path.join(ROOT, 'src', 'loader')
+# data file (disk and tape): the loading picture first, streamed straight to its places
+# (bitmap $e000-$ffff, screen $c000-$c3ff with the background colour at $c3e8, colours
+# $d800-$dbff), then the crunched game; the loaders switch the pointer at the page ends
+ART = os.path.join(ROOT, 'tools', 'art')
+if os.path.exists(os.path.join(ART, 'loading_bmp.bin')):
+    bmp = open(os.path.join(ART, 'loading_bmp.bin'), 'rb').read()      # 8000 bytes
+    scr = open(os.path.join(ART, 'loading_scr.bin'), 'rb').read()      # screen, pad, colours, bg
+    sc = bytearray(2048)
+    sc[0:1000] = scr[:1000]; sc[0x3e8] = scr[2024]; sc[0x400:0x400 + 1000] = scr[1024:2024]
+    data = bytes([0x00, 0xe0]) + bmp + bytes(8192 - len(bmp)) + bytes(sc) + blob[2:]
+else:
+    data = blob
 boot = os.path.join(B, 'boot.prg')
-run('64tass', '-q', '-C', '-a', '--cbm-prg', '-D', 'POLARITY=%s' % POL, '-D', 'NOREAD=0', '-o', boot,
+run('64tass', '-q', '-C', '-a', '--cbm-prg', '-D', 'POLARITY=%s' % POL, '-D', 'NOREAD=0', '-D', 'GAMELA=%d' % la, '-o', boot,
     '-L', os.path.join(B, 'boot.lst'), 'boot.asm', cwd=LD)
-img = D64.build([('gumdrop', open(boot, 'rb').read(), 10), ('gumdrop data', blob, 14)], 'gumdrop', 'gd')
+img = D64.build([('gumdrop', open(boot, 'rb').read(), 10), ('gumdrop data', data, 14)], 'gumdrop', 'gd')
 open(os.path.join(B, 'gumdrop.d64'), 'wb').write(img)
+open(os.path.join(B, 'gumdrop_stream.prg'), 'wb').write(data)        # the same stream for the tape
+open(os.path.join(B, 'stream.inc'), 'w').write('GAMELA = %d\n' % la)
 print("disk ok")
 
 # ---- cartridge: boot code in bank 0, crunched game behind it

@@ -30,7 +30,7 @@ python3 tools/package.py
 cd src/loader
 64tass -q -C -a --cbm-prg -o ../../build/tapeboot.prg tapeboot.asm
 cd ../..
-python3 tools/mktap.py build/tapeboot.prg build/nighthold_ip.prg nighthold build/nighthold.tap
+python3 tools/mktap.py build/tapeboot.prg build/nighthold_stream.prg nighthold build/nighthold.tap
 
 cp build/nighthold.d64 build/nighthold.crt build/nighthold.bin build/nighthold.tap build/release/
 cp build/nighthold_single.prg build/release/nighthold.prg

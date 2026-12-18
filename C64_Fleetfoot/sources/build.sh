@@ -30,7 +30,7 @@ python3 tools/package.py
 cd src/loader
 64tass -q -C -a --cbm-prg -o ../../build/tapeboot.prg tapeboot.asm
 cd ../..
-python3 tools/mktap.py build/tapeboot.prg build/fleetfoot_ip.prg fleetfoot build/fleetfoot.tap
+python3 tools/mktap.py build/tapeboot.prg build/fleetfoot_stream.prg fleetfoot build/fleetfoot.tap
 
 cp build/fleetfoot.d64 build/fleetfoot.crt build/fleetfoot.bin build/fleetfoot.tap build/release/
 cp build/fleetfoot_single.prg build/release/fleetfoot.prg

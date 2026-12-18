@@ -6,6 +6,7 @@
 GAMESTART = $0810
 LBASE   = $0400
 THRESH  = 280
+        .include "../../build/stream.inc"
 
         * = $0801
         .word (+), 2026
@@ -20,6 +21,8 @@ boot    sei
         sta LBASE,x
         lda lblock+$100,x
         sta LBASE+$100,x
+        lda lblock+$200,x
+        sta LBASE+$200,x
         inx
         bne -
         jmp tload
@@ -34,6 +37,9 @@ tload
         lda #0
         sta $d015
         sta $d020
+        lda $dd00               ; VIC bank 3 (for the loading picture)
+        and #$fc
+        sta $dd00
         lda $01
         and #$df                ; cassette motor on
         sta $01
@@ -73,6 +79,23 @@ _lp     jsr getbyte
         inc $02
         bne +
         inc $03
+        lda $03                 ; the stream starts with the loading picture: bitmap
+        beq _p1                 ; $e000-$ffff, screen $c000-$c3ff, colours $d800-$dbff
+        cmp #$c4
+        beq _p2
+        cmp #$dc
+        bne +
+        jsr showpic             ; picture complete: show it, the game follows
+        lda #<GAMELA
+        sta $02
+        lda #>GAMELA
+        sta $03
+        jmp +
+_p1     lda #$c0
+        sta $03
+        jmp +
+_p2     lda #$d8
+        sta $03
 +       lda cnt
         bne +
         dec cnt+1
@@ -98,7 +121,12 @@ _ok     lda $01
         sta $d020
         lda #$35
         sta $01
+        lda #<GAMELA            ; the crunched game follows the picture
+        sta tsget
+        lda #>GAMELA
+        sta tsget+1
         jsr tsdecrunch
+        jsr picoff
         jmp GAMESTART
 
 getbyte
@@ -124,10 +152,12 @@ getbit
         rts
 
 byte    .byte 0
+picon   .byte 0
 chk     .byte 0
 cnt     .word 0
 
+        .include "showpic.asm"
         .include "decrunch.asm"
         .cerror * > $0800, "loader too big"
-        .cerror * > LBASE+$200, "loader > 512 bytes"
+        .cerror * > LBASE+$300, "loader > 768 bytes"
         .here

@@ -30,7 +30,7 @@ python3 tools/package.py
 cd src/loader
 64tass -q -C -a --cbm-prg -o ../../build/tapeboot.prg tapeboot.asm
 cd ../..
-python3 tools/mktap.py build/tapeboot.prg build/gumdrop_ip.prg gumdrop build/gumdrop.tap
+python3 tools/mktap.py build/tapeboot.prg build/gumdrop_stream.prg gumdrop build/gumdrop.tap
 
 cp build/gumdrop.d64 build/gumdrop.crt build/gumdrop.bin build/gumdrop.tap build/release/
 cp build/gumdrop_single.prg build/release/gumdrop.prg

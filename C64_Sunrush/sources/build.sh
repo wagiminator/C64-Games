@@ -30,7 +30,7 @@ python3 tools/package.py
 cd src/loader
 64tass -q -C -a --cbm-prg -o ../../build/tapeboot.prg tapeboot.asm
 cd ../..
-python3 tools/mktap.py build/tapeboot.prg build/sunrush_ip.prg sunrush build/sunrush.tap
+python3 tools/mktap.py build/tapeboot.prg build/sunrush_stream.prg sunrush build/sunrush.tap
 
 cp build/sunrush.d64 build/sunrush.crt build/sunrush.bin build/sunrush.tap build/release/
 cp build/sunrush_single.prg build/release/sunrush.prg

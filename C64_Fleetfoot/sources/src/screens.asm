@@ -383,7 +383,7 @@ t_title .byte 9,7
         .byte 20,1
         .null "PRESS FIRE TO START"
         .byte 10,4
-        .null "CODE, GRAPHICS & SOUND: CLAUDE 2026"
+        .null "WAGIMINATOR.GITHUB.IO"
         .byte $ff
 t_instr .byte 11,7
         .null "LEFT/RIGHT: CHANGE LANE"
