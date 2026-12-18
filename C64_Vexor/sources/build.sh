@@ -30,7 +30,7 @@ python3 tools/package.py
 cd src/loader
 64tass -q -C -a --cbm-prg -o ../../build/tapeboot.prg tapeboot.asm
 cd ../..
-python3 tools/mktap.py build/tapeboot.prg build/vexor_ip.prg vexor build/vexor.tap
+python3 tools/mktap.py build/tapeboot.prg build/vexor_stream.prg vexor build/vexor.tap
 
 cp build/vexor.d64 build/vexor.crt build/vexor.bin build/vexor.tap build/release/
 cp build/vexor_single.prg build/release/vexor.prg
