@@ -30,7 +30,7 @@ python3 tools/package.py
 cd src/loader
 64tass -q -C -a --cbm-prg -o ../../build/tapeboot.prg tapeboot.asm
 cd ../..
-python3 tools/mktap.py build/tapeboot.prg build/zyron_ip.prg zyron build/zyron.tap
+python3 tools/mktap.py build/tapeboot.prg build/zyron_stream.prg zyron build/zyron.tap
 
 cp build/zyron.d64 build/zyron.crt build/zyron.bin build/zyron.tap build/release/
 cp build/zyron_single.prg build/release/zyron.prg

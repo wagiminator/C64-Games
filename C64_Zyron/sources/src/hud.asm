@@ -33,7 +33,7 @@ draw_hud
         lda #7
         sta HUDC+37
         sta HUDC+40+7
-        sta HUDC+40+14
+        sta HUDC+40+16
         ldx #8
 -       sta HUDC+40+17,x
         dex
