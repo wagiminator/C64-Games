@@ -1,3 +1,4 @@
+import os, json
 # ZYRON - graphics generator (charset + sprites)
 import math, random
 
@@ -817,9 +818,28 @@ def make_bosses():
 BOSS_COLORS = [8, 4, 3, 2, 12, 5]
 BOSS_NAMES = ["GORGAX", "OCULUS", "CRYOSTAR", "MAGMAWYRM", "DREADNOUGHT", "HIVE MOTHER"]
 
+ART = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'art', 'sprites.json')
+
+def apply_art(S, bosses, alts):
+    # sprites redrawn from Higgsfield images (tools/art), converted to C64 multicolour
+    if not os.path.exists(ART): return
+    A = json.load(open(ART))
+    def spr(rows):
+        s = Spr(len(rows[0]), len(rows))
+        s.p = [[int(c) for c in r] for r in rows]
+        return s
+    for k, frames in A.items():
+        if k.startswith('boss'): continue
+        assert len(frames) == len(S[k]), k
+        S[k] = [spr(f) for f in frames]
+    for i in range(len(bosses)):
+        if 'boss%d' % (i + 1) in A: bosses[i] = spr(A['boss%d' % (i + 1)])
+        if 'bossalt%d' % (i + 1) in A: alts[i] = spr(A['bossalt%d' % (i + 1)])
+
 def build_sprites():
     S = make_sprites()
     bosses, alts = make_bosses()
+    apply_art(S, bosses, alts)
     order = []
     def add(name, frames):
         order.append((name, frames))
