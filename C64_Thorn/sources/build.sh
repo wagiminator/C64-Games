@@ -30,7 +30,7 @@ python3 tools/package.py
 cd src/loader
 64tass -q -C -a --cbm-prg -o ../../build/tapeboot.prg tapeboot.asm
 cd ../..
-python3 tools/mktap.py build/tapeboot.prg build/thorn_ip.prg thorn build/thorn.tap
+python3 tools/mktap.py build/tapeboot.prg build/thorn_stream.prg thorn build/thorn.tap
 
 cp build/thorn.d64 build/thorn.crt build/thorn.bin build/thorn.tap build/release/
 cp build/thorn_single.prg build/release/thorn.prg

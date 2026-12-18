@@ -426,7 +426,7 @@ t_title .byte 9,5
         .byte 21,1
         .null "PRESS FIRE TO START"
         .byte 23,4
-        .null "CODE, GRAPHICS & SOUND: CLAUDE 2026"
+        .null "WAGIMINATOR.GITHUB.IO"
         .byte $ff
 t_instr .byte 11,7
         .null "JOYSTICK PORT 2: MOVE THE CURSOR"
@@ -774,20 +774,20 @@ end_pages
         .byte 6,1
         .null "CONGRATULATIONS!"
         .byte 9,1
-        .null "THE LANTERN BEAST IS BEATEN"
+        .null "THE GRAVE KING IS BEATEN"
         .byte 11,1
-        .null "AND THE WHOLE OCEAN IS YOURS."
+        .null "AND YOUR GARDEN IS SAFE."
         .byte 15,1
-        .null "YOU ARE THE BIGGEST FISH!"
+        .null "THE LAWN IS YOURS AGAIN!"
         .byte $ff
         .byte 5,1
-        .null "- G U L P ! -"
+        .null "- T H O R N -"
         .byte 8,1
         .null "PROGRAMMING"
         .byte 9,1
         .null "CLAUDE"
         .byte 12,1
-        .null "GRAPHICS AND SEA CREATURES"
+        .null "GRAPHICS, PLANTS AND ZOMBIES"
         .byte 13,1
         .null "CLAUDE"
         .byte 16,1
@@ -798,9 +798,9 @@ end_pages
         .byte 6,1
         .null "INSPIRED BY A TRUE CLASSIC:"
         .byte 9,1
-        .null "FEEDING FRENZY (2004)"
+        .null "PLANTS VS. ZOMBIES (2009)"
         .byte 10,1
-        .null "BY SPROUT GAMES / POPCAP"
+        .null "BY POPCAP GAMES"
         .byte 14,1
         .null "WRITTEN IN 6502 ASSEMBLER"
         .byte 15,1
@@ -809,11 +809,11 @@ end_pages
         .byte 6,1
         .null "THANK YOU FOR PLAYING!"
         .byte 10,1
-        .null "THREE ZONES - NINE LEVELS"
+        .null "TEN LEVELS - SIX PLANTS"
         .byte 12,1
-        .null "THREE BOSSES"
+        .null "ONE GRAVE KING"
         .byte 14,1
-        .null "AND ONE HUNGRY HERO: YOU."
+        .null "AND ONE BRAVE GARDENER: YOU."
         .byte $ff
         .byte $fe
 
