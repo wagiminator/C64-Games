@@ -1,6 +1,6 @@
 # GULP! - original sea creature graphics (all procedurally drawn)
 # sprite canvas values: 0 transparent, 1 outline ($d025 = black), 2 body (sprite colour), 3 white ($d026)
-import math, random
+import math, random, os, json
 from gfx import Spr, big_slices
 
 def fill_poly(c, pts, v):
@@ -327,33 +327,47 @@ def clam(f):
             ell(c, 6, by - 2, 1.6, 1.8, 3)
     return finish(c)
 
+ART = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'art', 'sprites.json')
+
+def load_art():
+    # creatures redrawn from Higgsfield images (tools/art), converted to C64 multicolour
+    if not os.path.exists(ART): return {}
+    def spr(rows):
+        s = Spr(len(rows[0]), len(rows))
+        s.p = [[int(c) for c in r] for r in rows]
+        return s
+    return {k: [spr(f) for f in v] for k, v in json.load(open(ART)).items()}
+
 def build_sprites():
+    A = load_art()
+    def art(name, i, make):
+        return A[name][i] if name in A else make()
     order = []
     P = []
     for size in range(3):
         for d in range(2):
             for f in range(3):
-                s = player(size, f == 1, f == 2)
+                s = art('player', size * 3 + f, lambda: player(size, f == 1, f == 2))
                 P.append(s if d == 0 else s.hflip())
     order.append(('player', P))
     order.append(('bones', [bones(0), bones(1)]))
     order.append(('burst', [burst(f) for f in range(3)]))
     order.append(('bubble', [bubble(0), bubble(1)]))
-    order.append(('jelly', [jelly(0), jelly(1)]))
+    order.append(('jelly', [art('jelly', f, lambda: jelly(f)) for f in range(2)]))
     order.append(('clam', [clam(f) for f in range(4)]))
     F = []
     for z in range(3):
         for t in range(3):
             for d in range(2):
                 for f in range(2):
-                    s = SPECIES[z][t](f, False)
+                    s = art(SPECIES[z][t].__name__, f, lambda: SPECIES[z][t](f, False))
                     F.append(s if d == 0 else s.hflip())
     order.append(('fish', F))
     R = []
     for z in range(3):
         for d in range(2):
             for f in range(2):
-                b = PREDATORS[z](f)
+                b = art(PREDATORS[z].__name__, f, lambda: PREDATORS[z](f))
                 if d: b = b.hflip()
                 R += big_slices(b, 2, 1)
     order.append(('pred', R))
@@ -361,7 +375,7 @@ def build_sprites():
     for z in range(3):
         for d in range(2):
             for f in range(2):
-                b = BOSSES[z](f)
+                b = art(BOSSES[z].__name__, f, lambda: BOSSES[z](f))
                 if d: b = b.hflip()
                 B += big_slices(b, 2, 2)
     order.append(('boss', B))
