@@ -125,7 +125,7 @@ fastload
         lda $dc0d
         lda #0
         sta $d015
-        lda #$27                ; hold DATA = ready
+        lda #$24                ; hold DATA = ready (VIC bank 3 for the picture)
         sta $dd00
         lda #2
         sta hdr
@@ -149,27 +149,64 @@ _st     sta ($02),y
         inc $02
         bne _nb
         inc $03
+        lda $03                 ; the stream starts with the loading picture: bitmap
+        beq _p1                 ; $e000-$ffff, screen $c000-$c3ff, colours $d800-$dbff
+        cmp #$c4
+        beq _p2
+        cmp #$dc
+        bne _nb
+        jsr showpic             ; picture complete: show it, the game follows
+        lda #<GAMELA
+        sta $02
+        lda #>GAMELA
+        sta $03
+        jmp _nb
+_p1     lda #$c0
+        sta $03
+        jmp _nb
+_p2     lda #$d8
+        sta $03
 _nb     dec cnt
         bne _byte
         inc $d020
         jmp _blk
-_eof    lda #$07
+_eof    lda #$04
         sta $dd00
+        lda #<GAMELA            ; the crunched game follows the picture
+        sta tsget
+        lda #>GAMELA
+        sta tsget+1
         lda #0
         sta $d020
         lda #$35
         sta $01
         jsr tsdecrunch
+        jsr picoff
         jmp GAMESTART
 
 hdr     .byte 0
 cnt     .byte 0
+picon   .byte 0
 
 ; 2-bit receive. C64 holds DATA low while busy; drive pulls CLK when ready.
 getbyte
+        bit picon               ; picture on: avoid badlines
+        bmi _rs
 -       bit $dd00               ; wait CLK low (drive ready)
         bvs -
-        lda #$07                ; release DATA -> go
+        jmp _go
+_rs     lda $d012               ; start in a raster phase without a badline
+        and #7                  ; in this and the next two lines
+        beq +
+        cmp #4
+        bcc _rs
++       .rept 8                 ; poll the drive tightly for ~48 cycles
+        bit $dd00
+        bvc _go
+        .endrept
+        jmp _rs
+_go
+        lda #$04                ; release DATA -> go
         sta $dd00               ; T = 0
         nop
         nop
@@ -196,7 +233,7 @@ getbyte
         bit $ff
         lda $dd00               ; T=62
         sta r3
-        lda #$27                ; busy again
+        lda #$24                ; busy again
         sta $dd00
         lda r0
         and #$c0
@@ -231,6 +268,7 @@ r1 = $05
 r2 = $06
 r3 = $07
 
+        .include "showpic.asm"
         .include "decrunch.asm"
         .cerror * > $0800, "loader too big"
         .here
@@ -341,9 +379,9 @@ send    sta sbyte
 -       lda $1800               ; wait until C64 holds DATA
         lsr
         bcc -
+        sei                     ; no drive IRQ between "ready" and the transfer
         lda #$08                ; CLK low = byte ready
         sta $1800
-        sei
         lda #$01
 -       bit $1800               ; wait for DATA release
         bne -

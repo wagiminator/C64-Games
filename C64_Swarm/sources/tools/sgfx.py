@@ -1,5 +1,5 @@
 # SWARM - graphics (original alien designs, bunkers, sprites, bosses)
-import math, random
+import math, random, os, json
 from gfx import (FONT, screencode, glyph_bytes, Spr, big_slices, make_patterns,
                  CH_QUAD, CH_BG, CH_BAR, CH_BARL, CH_BARR, CH_SHIP, NPAT)
 
@@ -263,10 +263,28 @@ def make_bosses():
     B.append(c)
     return B
 
+ART = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'art', 'sprites.json')
+
+def apply_art(S, bosses):
+    # sprites and motherships redrawn from Higgsfield images (tools/art), converted to C64 multicolour
+    if not os.path.exists(ART): return
+    def spr(rows):
+        s = Spr(len(rows[0]), len(rows))
+        s.p = [[int(c) for c in r] for r in rows]
+        return s
+    for k, v in json.load(open(ART)).items():
+        if k.startswith('boss'):
+            bosses[int(k[4:]) - 1] = spr(v)
+        else:
+            assert len(v) == len(S[k]), k
+            S[k] = [spr(f) for f in v]
+
 def build_sprites():
     S = make_sprites()
+    bosses = make_bosses()
+    apply_art(S, bosses)
     order = [(k, S[k]) for k in ['player', 'pdie', 'bullet', 'abullet', 'aexpl', 'ufo', 'capsule']]
-    for i, b in enumerate(make_bosses()):
+    for i, b in enumerate(bosses):
         order.append(('boss%d' % (i + 1), big_slices(b, 2, 1)))
     data = bytearray(); syms = {}; ptr = 0x40
     for name, frames in order:
