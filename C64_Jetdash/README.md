@@ -11,6 +11,7 @@ JETDASH is a side-scrolling jetpack game for the Commodore C64, written from scr
 - Multicolour loading picture on disk and tape, shown while the game is loading
 - Disk version with fastloader, Magic Desk cartridge, single PRG and turbo tape
 
+![jetdash_cover.jpg](documentation/jetdash_cover.jpg)
 ![jetdash_title.png](documentation/jetdash_title.png)
 
 # How to Play
@@ -93,7 +94,7 @@ All three loaders share the same crunched game image. The game is packed with [T
 
 On disk and tape, the data file starts with the loading picture, followed by the crunched game. The loaders do not copy the picture, they write it straight to its final places while it streams in: the bitmap to `$E000-$FFFF`, the screen to `$C000-$C3FF` (with the background colour at `$C3E8`) and the colours directly into the colour RAM at `$D800`. The pointer is switched at three page boundaries, which costs nothing in the byte loop. After the colours, `showpic.asm` switches the VIC to bank 3 and multicolour bitmap mode, and the rest of the file, the crunched game, goes to its normal load address. Before the game is decrunched, the screen is switched off again. A long copy routine in the middle of the stream is not possible: the tape loader would miss pulses, and on disk the drive would have to wait.
 
-The loading picture was drawn with [Higgsfield](https://higgsfield.ai/) image generation and converted by `tools/art/koala.py` into a multicolour bitmap: the image is cropped to 16:10, scaled to 160 x 200 double-wide pixels and dithered with a 4 x 4 Bayer matrix; for every 4 x 8 cell the best three colours out of the six most frequent are chosen, black is the common background. The converted picture (`tools/art/loading_bmp.bin`, `loading_scr.bin`) is part of the repository, the source image is kept in `tools/art/src`.
+The loading picture was drawn with [Higgsfield](https://higgsfield.ai/) image generation and converted by `tools/art/koala.py` into a multicolour bitmap: the image is cropped to 16:10, scaled to 160 x 200 double-wide pixels and dithered with a 4 x 4 Bayer matrix; for every 4 x 8 cell the best three colours out of the six most frequent are chosen, black is the common background. The converted picture (`tools/art/loading_bmp.bin`, `loading_scr.bin`) is part of the repository, the source image is kept in `tools/art/src`, together with the cover image of this README.
 
 ![jetdash_server.png](documentation/jetdash_server.png)
 
