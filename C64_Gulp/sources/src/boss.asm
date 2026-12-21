@@ -129,8 +129,10 @@ _right  lda #0
         ldy b_hp
         cpy #2
         bcs +
-        clc
-        adc #$30
+        clc                     ; last hit point: faster. The carry must go into
+        adc #$30                ; the whole pixels: in zone 3 ($d0 + $30) the speed
+        bcc +                   ; was 0 and the boss stayed at the edge it had fled to,
+        inx                     ; outside the screen, so the level could not be won
 +       jsr b_move
         ; vertical: aim mouth at player
         lda frame
