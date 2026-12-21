@@ -108,7 +108,7 @@ The game is written in 6502 assembler for [64tass](https://sourceforge.net/proje
 | `src/game.asm` | 695 | game flow: zones, levels, boss levels, lives, pause, cheat keys |
 | `src/player.asm` | 374 | player fish: inertia movement, three sizes, stun, death |
 | `src/fish.asm` | 806 | fish: spawning, swimming patterns, eating, jellyfish, clam, bubbles |
-| `src/boss.asm` | 271 | the giant hunters (4 sprites, 48 x 42 pixels) and the POWER BITE |
+| `src/boss.asm` | 273 | the giant hunters (4 sprites, 48 x 42 pixels) and the POWER BITE |
 | `src/hud.asm` | 218 | score, lives, level, growth bar and messages |
 | `src/irq.asm` | 447 | menu IRQ, game IRQ with sprite multiplexer and HUD rows |
 | `src/screens.asm` | 932 | title screen, stage intro, game over, ending, credits, hiscore entry |
