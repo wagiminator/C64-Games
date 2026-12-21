@@ -20,6 +20,7 @@ N_FISH  = 10
 NVS     = 32                    ; max virtual sprites
 SPLIT   = 250
 HUDLINE = 65
+HUDEND  = 67              ; first raster line below the HUD (text row 2, $d011 = $1b)
 YMIN    = 74
 YMAX    = 208
 XMIN    = 24

@@ -141,10 +141,17 @@ irq_hud
         tya
         pha
         cld
-        lda zbg
-        sta $d021
         lda cur_d015
         sta $d015
+        ; the play area starts with text row 2 on raster line HUDEND. Wait for that
+        ; line and change the background in its left border: the write lands on
+        ; cycle 6-12, before the display window and before the badline stops the
+        ; CPU (no sprite is that high up, YMIN keeps them below)
+        lda zbg
+        ldx #HUDEND
+-       cpx $d012
+        bne -
+        sta $d021
         ldx mux_idx
         jmp mux_sched
 

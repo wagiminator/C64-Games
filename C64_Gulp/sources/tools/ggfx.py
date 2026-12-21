@@ -338,36 +338,71 @@ def load_art():
         return s
     return {k: [spr(f) for f in v] for k, v in json.load(open(ART)).items()}
 
+PSPROJ = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'art', 'gulp_sprites.json')
+
+def load_pixel_studio():
+    # sprites edited by hand in C64 Pixel Studio (https://wagiminator.github.io/apps/pixel-studio/),
+    # by name; only the right-facing frames are used, the game mirrors them itself
+    if not os.path.exists(PSPROJ): return {}
+    import base64
+    out = {}
+    for sp in json.load(open(PSPROJ))['sprites']:
+        d = base64.b64decode(sp['data'])
+        s = Spr()
+        for y in range(21):
+            for x in range(12):
+                s.p[y][x] = (d[y * 3 + x // 4] >> (6 - 2 * (x % 4))) & 3
+        out[sp['name']] = s
+    return out
+
+def join_slices(parts, cols, rows):
+    big = Spr(12 * cols, 21 * rows)
+    for i, s in enumerate(parts):
+        c, r = i % cols, i // cols
+        for y in range(21):
+            for x in range(12): big.p[r * 21 + y][c * 12 + x] = s.p[y][x]
+    return big
+
 def build_sprites():
     A = load_art()
-    def art(name, i, make):
+    PS = load_pixel_studio()
+    def art(name, i, make, ps=None):
+        if ps in PS: return PS[ps]
         return A[name][i] if name in A else make()
+    def big(name, i, make, ps, parts, cols, rows):
+        if all('%s %s' % (ps, q) in PS for q in parts):
+            return join_slices([PS['%s %s' % (ps, q)] for q in parts], cols, rows)
+        return art(name, i, make)
+    HALF = ['left half', 'right half']; QUART = ['top left', 'top right', 'bottom left', 'bottom right']
     order = []
     P = []
     for size in range(3):
         for d in range(2):
             for f in range(3):
-                s = art('player', size * 3 + f, lambda: player(size, f == 1, f == 2))
+                s = art('player', size * 3 + f, lambda: player(size, f == 1, f == 2),
+                        'player %d right %s' % (size + 1, ['swim', 'tail', 'mouth'][f]))
                 P.append(s if d == 0 else s.hflip())
     order.append(('player', P))
-    order.append(('bones', [bones(0), bones(1)]))
-    order.append(('burst', [burst(f) for f in range(3)]))
-    order.append(('bubble', [bubble(0), bubble(1)]))
-    order.append(('jelly', [art('jelly', f, lambda: jelly(f)) for f in range(2)]))
-    order.append(('clam', [clam(f) for f in range(4)]))
+    order.append(('bones', [art('', 0, lambda: bones(f), 'bones %d' % f) for f in range(2)]))
+    order.append(('burst', [art('', 0, lambda: burst(f), 'burst %d' % f) for f in range(3)]))
+    order.append(('bubble', [art('', 0, lambda: bubble(f), 'bubble %d' % f) for f in range(2)]))
+    order.append(('jelly', [art('jelly', f, lambda: jelly(f), 'jelly %d' % f) for f in range(2)]))
+    order.append(('clam', [art('', 0, lambda: clam(f), 'clam %d' % f) for f in range(4)]))
     F = []
     for z in range(3):
         for t in range(3):
             for d in range(2):
                 for f in range(2):
-                    s = art(SPECIES[z][t].__name__, f, lambda: SPECIES[z][t](f, False))
+                    nm = SPECIES[z][t].__name__
+                    s = art(nm, f, lambda: SPECIES[z][t](f, False), '%s right %d' % (nm, f))
                     F.append(s if d == 0 else s.hflip())
     order.append(('fish', F))
     R = []
     for z in range(3):
         for d in range(2):
             for f in range(2):
-                b = art(PREDATORS[z].__name__, f, lambda: PREDATORS[z](f))
+                nm = PREDATORS[z].__name__
+                b = big(nm, f, lambda: PREDATORS[z](f), '%s right %d' % (nm, f), HALF, 2, 1)
                 if d: b = b.hflip()
                 R += big_slices(b, 2, 1)
     order.append(('pred', R))
@@ -375,7 +410,8 @@ def build_sprites():
     for z in range(3):
         for d in range(2):
             for f in range(2):
-                b = art(BOSSES[z].__name__, f, lambda: BOSSES[z](f))
+                nm = BOSSES[z].__name__
+                b = big(nm, f, lambda: BOSSES[z](f), '%s right %d' % (nm, f), QUART, 2, 2)
                 if d: b = b.hflip()
                 B += big_slices(b, 2, 2)
     order.append(('boss', B))
