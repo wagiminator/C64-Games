@@ -11,7 +11,7 @@ nmaxv_h .byte $fd,$fd,$fd
 pbox_x0 .byte 8,4,2
 pbox_x1 .byte 16,20,22
 pbox_y0 .byte 7,5,3
-pbox_y1 .byte 14,16,18
+pbox_y1 .byte 15,16,18
 
 player_reset
         lda #160

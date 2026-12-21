@@ -65,19 +65,21 @@ The player, the nine kinds of fish, the three predators, the jellyfish and the t
 
 | Step | Zone 1 | Zone 2 | Zone 3 | Area (pixels) |
 | :--- | :--- | :--- | :--- | ---: |
-| fish tier 1 | minnow | sardine | glowfish | ~28 |
-| player size 1 | | | | ~44 |
-| fish tier 2 | stripy | angelfish | hatchetfish | ~62 |
-| player size 2 | | | | ~86 |
-| fish tier 3 | puffer | snapper | fangtooth | ~115 |
-| player size 3 | | | | ~150 |
+| fish tier 1 | minnow | sardine | glowfish | ~35 |
+| player size 1 | | | | ~42 |
+| fish tier 2 | stripy | angelfish | hatchetfish | ~65 |
+| player size 2 | | | | ~83 |
+| fish tier 3 | puffer | snapper | fangtooth | ~113 |
+| player size 3 | | | | ~141 |
 
 `build_art.py` tries every height for each fish, keeps the conversion closest to the target area and prints the matching collision boxes, which are the tables `kbx0`/`kbx1`/`kby0`/`kby1` in `fish.asm` (eat box and smaller death box per tier) and `pbox_*` in `player.asm`. Every target pixel takes the colour that covers most of its area if that colour covers at least 42% of it, with white weighted a little higher, so thin highlights survive. Animation frames are derived from the converted frame: the tail end of every fish beats up and down, the player opens its mouth with a wedge cut into the front, the bell of the jellyfish pulses and the tentacles of the giant squid sway. `tools/art/build_art.py` writes all frames into `tools/art/sprites.json`, which `tools/ggfx.py` uses in place of the procedural creatures. The source images are kept in `tools/art/src` (downscaled), so the conversion can be repeated and tuned.
+
+The converted sprites were then touched up by hand in [C64 Pixel Studio](https://wagiminator.github.io/apps/pixel-studio/). Its project file `tools/art/gulp_sprites.json` holds all 139 sprites by name (for example `snapper right 0` or `angler right 1 top left`) together with animations that put the predators and bosses together. `tools/ggfx.py` takes every right-facing frame, the jellyfish and the clam from this project file first, before `sprites.json` and the procedural sprites, and mirrors them for the left direction itself. To change a sprite, open the project in Pixel Studio, edit the right-facing frames, save the project over `tools/art/gulp_sprites.json` and build; the left-facing frames in the file are refreshed from the game data. The table above gives the areas of the touched-up sprites, the collision boxes follow them.
 
 The loading picture is converted by `tools/art/koala.py` into a multicolour bitmap: the image is cropped to 16:10, scaled to 160 x 200 double-wide pixels and dithered with a 4 x 4 Bayer matrix; for every 4 x 8 cell the best three colours out of the six most frequent are chosen, black is the common background.
 
 ## Sprite Multiplexer
-Up to 32 virtual sprites are sorted per frame with a bucket sort by their Y coordinate and distributed to the eight hardware sprites by a chain of raster interrupts. The sprite lists are double buffered: the main loop prepares the next frame while the interrupts display the current one. A separate raster interrupt draws the black HUD rows at the top of the screen.
+Up to 32 virtual sprites are sorted per frame with a bucket sort by their Y coordinate and distributed to the eight hardware sprites by a chain of raster interrupts. The sprite lists are double buffered: the main loop prepares the next frame while the interrupts display the current one. A separate raster interrupt draws the black HUD rows at the top of the screen. It is triggered two lines before the end of the HUD, waits for raster line 67, where text row 2 and the play area begin, and switches the background colour on cycle 6 to 12 of that line, in the left border before the display window and before the badline halts the CPU.
 
 ## Fish Behaviour
 Each fish has a type, a size class, a speed and a swimming pattern. Normal fish cross the screen on a gently wobbling sine path, jellyfish bob up and down, predators follow the height of the player. Eating is decided by comparing the size classes, the bounding boxes are tested in software. The growth bar, the size changes and the FRENZY timer are handled in `player.asm` and `fish.asm`.
@@ -108,7 +110,7 @@ The game is written in 6502 assembler for [64tass](https://sourceforge.net/proje
 | `src/fish.asm` | 806 | fish: spawning, swimming patterns, eating, jellyfish, clam, bubbles |
 | `src/boss.asm` | 271 | the giant hunters (4 sprites, 48 x 42 pixels) and the POWER BITE |
 | `src/hud.asm` | 218 | score, lives, level, growth bar and messages |
-| `src/irq.asm` | 440 | menu IRQ, game IRQ with sprite multiplexer and HUD rows |
+| `src/irq.asm` | 447 | menu IRQ, game IRQ with sprite multiplexer and HUD rows |
 | `src/screens.asm` | 932 | title screen, stage intro, game over, ending, credits, hiscore entry |
 | `src/sound.asm` | 495 | SID music player (3 voices, instruments, arpeggios, vibrato) and sound effects on voice 3 |
 | `src/util.asm` | 227 | text output, BCD score handling, random numbers, keyboard scan, joystick |
@@ -183,6 +185,7 @@ sources/
     └── art/            generated images and their C64 conversion
         ├── src/        source images (downscaled)
         ├── build_art.py, c64conv.py, koala.py
+        ├── gulp_sprites.json  C64 Pixel Studio project with the hand-edited sprites
         └── sprites.json, loading_bmp.bin, loading_scr.bin
 ```
 
