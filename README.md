@@ -1,5 +1,12 @@
 # Commodore C64 Games
-Collection of original games for the Commodore C64, written from scratch in 6502 assembler with a lot of help by Claude Opus 5.5. Every game comes with its complete source code and is available as disk image with fastloader, as Magic Desk cartridge (CRT for emulators, BIN for burning an EPROM), as single PRG file and as tape image with turbo loader. All graphics, characters and music are original; the games are tributes to the classics that inspired them.
+Collection of original games for the Commodore C64, written from scratch in 6502 assembler with a lot of help by Claude Opus 5.5. Every game comes with its complete source code and is available (except LUMBRA, which loads its worlds from disk while you play) as disk image with fastloader, as Magic Desk cartridge (CRT for emulators, BIN for burning an EPROM), as single PRG file and as tape image with turbo loader. All graphics, characters and music are original; the games are tributes to the classics that inspired them.
+
+# [LUMBRA](C64_Lumbra/)
+A horizontally scrolling shoot'em-up in two worlds. Every level exists as a world of light and as its own shadow, and the fire button changes between them: a wave runs over the screen and walls, enemies and shots of the other world become harmless ghosts. Six worlds with their own theme, enemies, music and a huge end boss, a story told in pictures while loading and a playable final scene on one disk side. Up to six layers of parallax scrolling and a flicker-free sprite multiplexer.
+
+[![lumbra_preview.png](C64_Lumbra/documentation/lumbra_preview.png)](https://wagiminator.github.io/apps/c64-emulator/?file=https://raw.githubusercontent.com/wagiminator/C64-Games/main/C64_Lumbra/binaries/lumbra.d64)
+
+[▶ Play LUMBRA in the browser](https://wagiminator.github.io/apps/c64-emulator/?file=https://raw.githubusercontent.com/wagiminator/C64-Games/main/C64_Lumbra/binaries/lumbra.d64)
 
 # [ZYRON](C64_Zyron/)
 A horizontally scrolling shoot'em-up with six stages and six huge end bosses. Collect weapon pods for laser, spread shot, homing missiles and the orb satellite, hold the fire button to charge the wave beam and fight your way through caves, crystal fields and alien fortresses. Smooth double-buffered scrolling, a three-layer parallax background and a sprite multiplexer with up to 40 sprites. A tribute to Katakis and R-Type.
@@ -79,7 +86,7 @@ Run for your life! An endless runner in pseudo 3D: change lanes, jump over hurdl
 [▶ Play FLEETFOOT in the browser](https://wagiminator.github.io/apps/c64-emulator/?file=https://raw.githubusercontent.com/wagiminator/C64-Games/main/C64_Fleetfoot/binaries/fleetfoot.crt)
 
 # Playing the Games
-Each game folder contains a `binaries` folder with five formats:
+Each game folder contains a `binaries` folder with five formats (LUMBRA: `D64` only):
 
 | Format | How to use |
 |:-|:-|
@@ -89,10 +96,10 @@ Each game folder contains a `binaries` folder with five formats:
 | `PRG` | single self-extracting file for SD2IEC, Ultimate, Kung Fu Flash or any disk; several PRGs can be combined on one cartridge with the [C64 Cartridge Builder Web App](https://wagiminator.github.io/apps/cart-builder/) |
 | `TAP` | tape image with turbo loader for emulators, the [Tapuino](https://github.com/wagiminator/C64-Collection/tree/master/C64_Tapuino) or real tapes via [TapeBuddy64](https://github.com/wagiminator/C64-Collection/tree/master/C64_TapeBuddy64), [TapeDump64](https://github.com/wagiminator/C64-Collection/tree/master/C64_TapeDump64) and the [C64 Tape Transfer Web App](https://wagiminator.github.io/apps/tap-transfer/) |
 
-The quickest way to try a game is the [C64 Emulator Web App](https://wagiminator.github.io/apps/c64-emulator/), which runs every one of these formats directly in the browser: the play links above (and a click on a screenshot) load the cartridge of the game straight from this repository and start it. Keyboard as joystick in port 2: numpad 8 4 6 2 with fire on 0 or 5, or connect a gamepad; click the screen once for sound. The README of each game explains the formats, the gameplay, the inner workings and the build process in detail.
+The quickest way to try a game is the [C64 Emulator Web App](https://wagiminator.github.io/apps/c64-emulator/), which runs every one of these formats directly in the browser: the play links above (and a click on a screenshot) load the cartridge (LUMBRA: the disk image) of the game straight from this repository and start it. Keyboard as joystick in port 2: numpad 8 4 6 2 with fire on 0 or 5, or connect a gamepad; click the screen once for sound. The README of each game explains the formats, the gameplay, the inner workings and the build process in detail.
 
 # Building from Source
-Every game is built with a single script from its `sources` folder. You need [64tass](https://sourceforge.net/projects/tass64/), [Python 3](https://www.python.org/) and [TSCrunch](https://github.com/tonysavon/TSCrunch). All graphics, levels and music are generated by Python scripts during the build.
+Every game is built with a single script from its `sources` folder. You need [64tass](https://sourceforge.net/projects/tass64/), [Python 3](https://www.python.org/) and [TSCrunch](https://github.com/tonysavon/TSCrunch), for LUMBRA also NumPy, SciPy and Pillow. All graphics, levels and music are generated by Python scripts during the build.
 ```
 cd C64_Zyron/sources
 ./build.sh
